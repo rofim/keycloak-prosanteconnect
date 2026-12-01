@@ -74,6 +74,18 @@ final class PSCFixture {
       .claim("amr", null)
       .build();
 
+  // Also sent by PSC with auth_level 1: about half of the logins rejected in production
+  static final JWTClaimsSet PSC_EIDAS3_JWT = new JWTClaimsSet.Builder()
+      .subject("fakeSub")
+      .issuer("https://auth.esw.esante.gouv.fr/auth/realms/esante-wallet")
+      .audience(CLIENT_ID)
+      .claim("nonce", "randomNonce")
+      .claim("idp", "PSC")
+      .claim("acr", "eidas3")
+      .claim("auth_level", "1")
+      .claim("amr", null)
+      .build();
+
   static final JWTClaimsSet NO_EIDAS_LEVEL_JWT = new JWTClaimsSet.Builder()
       .subject("fakeSub")
       .issuer("https://auth.esw.esante.gouv.fr/auth/realms/esante-wallet")
@@ -89,7 +101,7 @@ final class PSCFixture {
       .audience(CLIENT_ID)
       .claim("nonce", "randomNonce")
       .claim("idp", "PSC")
-      .claim("acr", "eidas3")
+      .claim("acr", "eidas4")
       .claim("amr", null)
       .build();
 

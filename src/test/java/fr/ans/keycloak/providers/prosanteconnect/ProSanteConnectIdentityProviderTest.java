@@ -394,6 +394,23 @@ class ProSanteConnectIdentityProviderTest {
     }
 
     @Test
+    void should_accept_eidas3_acr_claim_when_eidas1_is_expected() {
+      var kid = "ECDSA-KID";
+      var opaqueAccessToken = "2b3ea2e8-2d11-49a4-a369-5fb98d9d5315";
+      var jweIdTokenWithEidas3 = givenAnRSAOAEPJWE(
+          rsaKey,
+          givenAnECDSASignedJWTWithRegisteredKidInJWKS(kid, PSC_EIDAS3_JWT, publicKeysStore)
+      );
+
+      var tokenEndpointResponse = generateTokenEndpointResponse(opaqueAccessToken, jweIdTokenWithEidas3);
+      var brokeredIdentityContext = provider.getFederatedIdentity(tokenEndpointResponse);
+
+      assertThat(brokeredIdentityContext).isNotNull();
+      assertThat(brokeredIdentityContext.getId()).isEqualTo("fakeSub");
+      assertThat(brokeredIdentityContext.getEmail()).isEqualTo("john.doe@gmail.com");
+    }
+
+    @Test
     void should_throw_exception_when_id_token_acr_claim_is_lower_than_the_selected_eidas_level_from_admin_interface() {
       config.getConfig().put(EidasLevel.EIDAS_LEVEL_PROPERTY_NAME, "eidas2");
 
@@ -444,7 +461,7 @@ class ProSanteConnectIdentityProviderTest {
 
       assertThatThrownBy(() -> provider.getFederatedIdentity(tokenEndpointResponse))
           .isInstanceOf(KeycloakPscRuntimeException.class)
-          .hasMessage("The returned eIDAS level is not supported: eidas3");
+          .hasMessage("The returned eIDAS level is not supported: eidas4");
     }
     
     @Test

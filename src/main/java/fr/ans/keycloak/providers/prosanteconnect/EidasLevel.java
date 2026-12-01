@@ -25,7 +25,8 @@ package fr.ans.keycloak.providers.prosanteconnect;
 
 public enum EidasLevel {
   EIDAS1,
-  EIDAS2;
+  EIDAS2,
+  EIDAS3;
 
   public static final String EIDAS_LEVEL_PROPERTY_NAME = "eidas_values";
 
