@@ -78,7 +78,7 @@
 		<assertj.version>3.21.0</assertj.version>
 		<mockito.version>4.0.0</mockito.version>
 		<!-- Helper to build public/private keys for testing -->
-		<nimbus.jose-jwt.version>9.15.2</nimbus.jose-jwt.version>
+		<nimbus.jose-jwt.version>9.37.4</nimbus.jose-jwt.version>
 	</properties>
 	<build>
 		<pluginManagement>
