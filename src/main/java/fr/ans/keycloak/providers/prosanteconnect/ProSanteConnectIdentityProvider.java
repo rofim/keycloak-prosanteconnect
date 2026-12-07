@@ -113,6 +113,12 @@ final class ProSanteConnectIdentityProvider extends OIDCIdentityProvider
 		}
 
 		var idToken = getIdTokenForLogout(userSession);
+		if (idToken == null) {
+			// Without an id_token, PSC cannot be asked to close its session: only the Keycloak session is closed.
+			logger.warnf("No PSC id_token found in user session %s, skipping the logout at Pro Santé Connect",
+					userSession.getId());
+			return null;
+		}
 
 		if (config.isBackchannelSupported()) {
 			backchannelLogout(userSession, idToken);
@@ -302,7 +308,15 @@ final class ProSanteConnectIdentityProvider extends OIDCIdentityProvider
 	}
 
 	public String getIdTokenForLogout(UserSessionModel userSession) {
-		var idToken = userSession.getNote(FEDERATED_ID_TOKEN);
+		// Keycloak 26.8 stores the id_token under a note suffixed with the identity provider alias,
+		// older versions under the bare note name.
+		var idToken = userSession.getNote(FEDERATED_ID_TOKEN + ":" + getConfig().getAlias());
+		if (idToken == null) {
+			idToken = userSession.getNote(FEDERATED_ID_TOKEN);
+		}
+		if (idToken == null) {
+			return null;
+		}
 		return isJWETokenFormatRequired(idToken) ? decryptJWE(idToken) : idToken;
 	}
 

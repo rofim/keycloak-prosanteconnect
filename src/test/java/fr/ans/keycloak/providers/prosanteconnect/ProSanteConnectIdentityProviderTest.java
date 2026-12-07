@@ -41,10 +41,13 @@ import org.keycloak.crypto.KeyWrapper;
 import org.keycloak.models.KeyManager;
 import org.keycloak.models.KeycloakContext;
 import org.keycloak.models.KeycloakSession;
+import org.keycloak.models.RealmModel;
+import org.keycloak.models.UserSessionModel;
 import org.keycloak.representations.JsonWebToken;
 import org.mockito.Mockito;
 
 import jakarta.ws.rs.core.HttpHeaders;
+import jakarta.ws.rs.core.UriInfo;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.Map;
@@ -57,6 +60,7 @@ import static fr.ans.keycloak.utils.SignatureUtils.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.keycloak.broker.oidc.OIDCIdentityProvider.FEDERATED_ID_TOKEN;
 import static org.keycloak.broker.oidc.OIDCIdentityProvider.VALIDATED_ID_TOKEN;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
@@ -487,6 +491,50 @@ class ProSanteConnectIdentityProviderTest {
       String actualMessage = pscException.getMessage();
       
       assertThat(actualMessage.contains(expectedMessage)).isTrue();
+    }
+  }
+
+  @Nested
+  class Logout {
+
+    private static final String ID_TOKEN = "header.payload.signature";
+
+    private UserSessionModel userSession;
+
+    @BeforeEach
+    void setup() {
+      config.setAlias("psc");
+      userSession = mock(UserSessionModel.class);
+      when(userSession.getId()).thenReturn("user-session-id");
+    }
+
+    @Test
+    void should_read_id_token_from_note_suffixed_with_alias_as_stored_by_keycloak_26_8() {
+      when(userSession.getNote("FEDERATED_ID_TOKEN:psc")).thenReturn(ID_TOKEN);
+
+      assertThat(provider.getIdTokenForLogout(userSession)).isEqualTo(ID_TOKEN);
+    }
+
+    @Test
+    void should_fall_back_to_bare_note_as_stored_by_keycloak_before_26_8() {
+      when(userSession.getNote(FEDERATED_ID_TOKEN)).thenReturn(ID_TOKEN);
+
+      assertThat(provider.getIdTokenForLogout(userSession)).isEqualTo(ID_TOKEN);
+    }
+
+    @Test
+    void should_return_null_when_no_id_token_is_stored_in_user_session() {
+      assertThat(provider.getIdTokenForLogout(userSession)).isNull();
+    }
+
+    @Test
+    void should_close_only_keycloak_session_when_no_id_token_is_stored_in_user_session() {
+      assertThat(config.getLogoutUrl()).isNotBlank();
+
+      var response = provider.keycloakInitiatedBrowserLogout(session, userSession, mock(UriInfo.class),
+          mock(RealmModel.class));
+
+      assertThat(response).isNull();
     }
   }
 }
