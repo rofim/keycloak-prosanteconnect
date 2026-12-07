@@ -75,7 +75,7 @@
 		<jersey.version>3.1.9</jersey.version>
 		<!-- Testing Tools -->
 		<junit.jupiter.version>5.8.1</junit.jupiter.version>
-		<assertj.version>3.21.0</assertj.version>
+		<assertj.version>3.27.7</assertj.version>
 		<mockito.version>4.0.0</mockito.version>
 		<!-- Helper to build public/private keys for testing -->
 		<nimbus.jose-jwt.version>9.15.2</nimbus.jose-jwt.version>
